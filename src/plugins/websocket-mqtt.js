@@ -3,6 +3,8 @@
 // Publishes live training data (power, power target, cadence, heart rate,
 // speed, etc.) to an MQTT broker via WebSocket.
 //
+// Uses the `mqtt` npm library (MQTT.js) for the WebSocket transport.
+//
 // Topics published (all prefixed by the configured topic prefix, default "auuki"):
 //   <prefix>/power              – current power (W)
 //   <prefix>/powerTarget        – ERG power target (W)
@@ -13,149 +15,61 @@
 //   <prefix>/heartRate          – heart rate (bpm)
 //   <prefix>/speed              – speed (m/s)
 
+import mqtt from 'mqtt';
 import { xf, exists } from '../functions.js';
 import { LocalStorageItem } from '../storage/local-storage.js';
 
 // ---------------------------------------------------------------------------
-// Low-level MQTT-over-WebSocket client (MQTT 3.1.1, QoS 0 publish only)
+// MQTT-over-WebSocket client backed by MQTT.js
 // ---------------------------------------------------------------------------
-function MQTTClient(args = {}) {
+function MQTTClient() {
     const clientId = 'auuki_' + Math.random().toString(16).slice(2, 10);
 
-    let ws        = null;
-    let connected = false;
-    let connecting = false;
-
-    function encodeString(str) {
-        const encoded = new TextEncoder().encode(str);
-        const bytes   = new Uint8Array(2 + encoded.length);
-        bytes[0] = (encoded.length >> 8) & 0xFF;
-        bytes[1] = encoded.length & 0xFF;
-        bytes.set(encoded, 2);
-        return bytes;
-    }
-
-    function encodeRemainingLength(length) {
-        const bytes = [];
-        do {
-            let byte = length & 0x7F;
-            length >>= 7;
-            if (length > 0) byte |= 0x80;
-            bytes.push(byte);
-        } while (length > 0);
-        return new Uint8Array(bytes);
-    }
-
-    function buildConnectPacket() {
-        const protocolName  = encodeString('MQTT');
-        const clientIdBytes = encodeString(clientId);
-
-        // Variable header: protocol name, level (4), flags (clean session), keep-alive (60s)
-        const variableHeader = new Uint8Array([
-            ...protocolName,
-            0x04,        // Protocol Level – MQTT 3.1.1
-            0x02,        // Connect Flags  – Clean Session
-            0x00, 0x3C,  // Keep Alive     – 60 s
-        ]);
-
-        const remaining       = variableHeader.length + clientIdBytes.length;
-        const remainingLength = encodeRemainingLength(remaining);
-
-        const packet = new Uint8Array(1 + remainingLength.length + remaining);
-        let i = 0;
-        packet[i++] = 0x10; // CONNECT
-        packet.set(remainingLength, i); i += remainingLength.length;
-        packet.set(variableHeader,  i); i += variableHeader.length;
-        packet.set(clientIdBytes,   i);
-        return packet;
-    }
-
-    function buildPublishPacket(topic, message) {
-        const topicBytes   = encodeString(topic);
-        const messageBytes = new TextEncoder().encode(String(message));
-
-        const remaining       = topicBytes.length + messageBytes.length;
-        const remainingLength = encodeRemainingLength(remaining);
-
-        const packet = new Uint8Array(1 + remainingLength.length + remaining);
-        let i = 0;
-        packet[i++] = 0x30; // PUBLISH, QoS 0, no retain
-        packet.set(remainingLength, i); i += remainingLength.length;
-        packet.set(topicBytes,      i); i += topicBytes.length;
-        packet.set(messageBytes,    i);
-        return packet;
-    }
+    let client = null;
 
     function connect(host, port, path) {
-        if (connected || connecting) return;
+        if (client && client.connected) return;
 
-        connecting = true;
         xf.dispatch('mqtt:connecting');
 
         const url = `ws://${host}:${port}${path}`;
-        try {
-            ws = new WebSocket(url, ['mqtt']);
-            ws.binaryType = 'arraybuffer';
 
-            ws.onopen = () => {
-                ws.send(buildConnectPacket());
-            };
+        client = mqtt.connect(url, {
+            clientId,
+            clean:           true,
+            // Disable automatic reconnect so the user explicitly controls
+            // the connection via the Settings form.
+            reconnectPeriod: 0,
+            connectTimeout:  5000,
+        });
 
-            ws.onmessage = (event) => {
-                const data = new Uint8Array(event.data);
-                // CONNACK: byte 0 = 0x20, byte 3 = return code
-                if (data.length >= 4 && data[0] === 0x20) {
-                    const returnCode = data[3];
-                    if (returnCode === 0) {
-                        connected  = true;
-                        connecting = false;
-                        xf.dispatch('mqtt:connected');
-                    } else {
-                        connected  = false;
-                        connecting = false;
-                        xf.dispatch('mqtt:error', `CONNACK error code: ${returnCode}`);
-                    }
-                }
-            };
+        client.on('connect', () => {
+            xf.dispatch('mqtt:connected');
+        });
 
-            ws.onclose = () => {
-                connected  = false;
-                connecting = false;
-                xf.dispatch('mqtt:disconnected');
-            };
+        client.on('close', () => {
+            xf.dispatch('mqtt:disconnected');
+        });
 
-            ws.onerror = () => {
-                connected  = false;
-                connecting = false;
-                xf.dispatch('mqtt:error', `WebSocket error connecting to ${url}`);
-            };
-        } catch (err) {
-            connected  = false;
-            connecting = false;
+        client.on('error', (err) => {
             xf.dispatch('mqtt:error', String(err));
-        }
+        });
     }
 
     function disconnect() {
-        if (!ws) return;
-        try {
-            ws.send(new Uint8Array([0xE0, 0x00])); // DISCONNECT packet
-        } catch (_) { /* ignore */ }
-        ws.close();
-        connected  = false;
-        connecting = false;
+        if (!client) return;
+        client.end(true);
+        client = null;
     }
 
     function publish(topic, message) {
-        if (!connected || !ws) return;
-        try {
-            ws.send(buildPublishPacket(topic, message));
-        } catch (err) {
-            console.error('mqtt: publish error', err);
-        }
+        if (!client || !client.connected) return;
+        client.publish(topic, String(message));
     }
 
-    function isConnected() { return connected; }
+    function isConnected() {
+        return !!(client && client.connected);
+    }
 
     return { connect, disconnect, publish, isConnected };
 }
