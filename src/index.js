@@ -5,6 +5,7 @@ import './ble/devices.js';
 import './watch.js';
 import './course.js';
 import './lock.js';
+import { websocketMQTT } from './plugins/websocket-mqtt.js';
 
 function startServiceWorker() {
     if('serviceWorker' in navigator) {
@@ -29,6 +30,7 @@ function start() {
 
     // startServiceWorker(); // stable version only
     xf.dispatch('app:start');
+    websocketMQTT.start();
 }
 
 function stop() {

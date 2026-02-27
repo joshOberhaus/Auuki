@@ -1388,6 +1388,81 @@
                         </div>
                     </div> <!-- end moxy-monitor settings -->
 
+                    <!-- websocket-mqtt settings -->
+                    <div class="device-card">
+                        <div class="device-card--cont">
+                            <div class="device-card--header">
+                                <div></div>
+                                <div class="device-card--header--label">WebSocket MQTT</div>
+                                <div></div>
+                            </div>
+                            <websocket-mqtt-config>
+                                <div class="device-card--body">
+                                    <div class="list--row--outer">
+                                        <div class="list--row--inner option">
+                                            <label class="option--name"
+                                                   for="mqtt-host">Host</label>
+                                            <input id="mqtt-host"
+                                                   class="settings-tile--input"
+                                                   type="text"
+                                                   value="localhost"
+                                                   placeholder="localhost" />
+                                        </div>
+                                    </div>
+                                    <div class="list--row--outer">
+                                        <div class="list--row--inner option">
+                                            <label class="option--name"
+                                                   for="mqtt-port">Port</label>
+                                            <input id="mqtt-port"
+                                                   class="settings-tile--input"
+                                                   type="number"
+                                                   value="9001"
+                                                   placeholder="9001" />
+                                        </div>
+                                    </div>
+                                    <div class="list--row--outer">
+                                        <div class="list--row--inner option">
+                                            <label class="option--name"
+                                                   for="mqtt-path">Path</label>
+                                            <input id="mqtt-path"
+                                                   class="settings-tile--input"
+                                                   type="text"
+                                                   value="/mqtt"
+                                                   placeholder="/mqtt" />
+                                        </div>
+                                    </div>
+                                    <div class="list--row--outer">
+                                        <div class="list--row--inner option">
+                                            <label class="option--name"
+                                                   for="mqtt-topic-prefix">Topic Prefix</label>
+                                            <input id="mqtt-topic-prefix"
+                                                   class="settings-tile--input"
+                                                   type="text"
+                                                   value="auuki"
+                                                   placeholder="auuki" />
+                                        </div>
+                                    </div>
+                                    <div class="list--row--outer">
+                                        <div class="list--row--inner mqtt-status-row">
+                                            <span class="option--name">Status</span>
+                                            <span class="mqtt-status disconnected">disconnected</span>
+                                        </div>
+                                    </div>
+                                    <div class="list--row--outer">
+                                        <div class="list--row--inner mqtt-btn-row">
+                                            <button id="mqtt-save-btn"
+                                                    class="flat-btn">Save</button>
+                                            <button id="mqtt-connect-btn"
+                                                    class="flat-btn">Connect</button>
+                                            <button id="mqtt-disconnect-btn"
+                                                    class="flat-btn">Disconnect</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </websocket-mqtt-config>
+                        </div>
+                    </div> <!-- end websocket-mqtt settings -->
+
                     <!-- Options -->
                     <div class="list--sub-section">
                         <div class="list--row--outer">

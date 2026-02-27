@@ -2818,6 +2818,35 @@ dialog {
 .license {
     letter-spacing: 1px;
 }
+/* WebSocket MQTT */
+.mqtt-status-row {
+    display: grid;
+    grid-template-columns: 2fr 4fr;
+    align-items: center;
+}
+.mqtt-btn-row {
+    display: flex;
+    gap: 0.5em;
+    padding: 0.5em 0;
+}
+.mqtt-status {
+    font-size: 1.2em;
+    text-transform: uppercase;
+}
+.mqtt-status.connected {
+    color: var(--green);
+}
+.mqtt-status.connecting {
+    color: var(--yellow);
+}
+.mqtt-status.disconnected {
+    color: var(--gray);
+}
+.mqtt-status.error {
+    color: var(--red);
+}
+/* END WebSocket MQTT */
+
 /* END Settings Page */
 
 
