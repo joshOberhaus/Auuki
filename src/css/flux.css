@@ -2220,9 +2220,13 @@ battery-level {
 
     .on {
         display: none;
+        stroke: var(--toogle-active-color);
+        fill: var(--toogle-active-color);
     }
     .off {
         display: block;
+        stroke: var(--toogle-inactive-color);
+        fill: var(--toogle-inactive-color);
     }
 
     &.active {
