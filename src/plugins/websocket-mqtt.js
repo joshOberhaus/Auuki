@@ -8,7 +8,7 @@
 // Topics published (all prefixed by the configured topic prefix, default "auuki"):
 //   <prefix>/power              – current power (W)
 //   <prefix>/powerTarget        – ERG power target (W)
-//   <prefix>/powerTargetPercent – power target as % of FTP
+//   <prefix>/powerTargetPercent – power as % of power target
 //   <prefix>/power1s            – 1-second averaged power (W)
 //   <prefix>/power3s            – 3-second averaged power (W)
 //   <prefix>/cadence            – cadence (rpm)
@@ -32,7 +32,7 @@ function MQTTClient() {
 
         xf.dispatch('mqtt:connecting');
 
-        const url = `ws://${host}:${port}${path}`;
+        const url = `${host}:${port}${path}`;
 
         client = mqtt.connect(url, {
             clientId,
@@ -132,16 +132,29 @@ function WebSocketMQTT() {
     let topicPrefix = 'auuki';
     // Default FTP of 200 W matches models.ftp.defaultValue()
     let ftp         = 200;
+    let power       = 0;
+    let powerTarget = 0;
 
     function pub(subtopic, value) {
         client.publish(`${topicPrefix}/${subtopic}`, value);
     }
 
-    function onPowerTarget(powerTarget) {
-        pub('powerTarget', powerTarget);
-        if (ftp > 0) {
-            pub('powerTargetPercent', Math.round((powerTarget / ftp) * 100));
+    function updatePowerTargetPercent() {
+        if (powerTarget > 0) {
+            pub('powerTargetPercent', Math.round((power / powerTarget) * 100));
         }
+    }
+
+    function onPower(value) {
+        power = value;
+        pub('power', value);
+        updatePowerTargetPercent();
+    }
+
+    function onPowerTarget(value) {
+        powerTarget = value;
+        pub('powerTarget', value);
+        updatePowerTargetPercent();
     }
 
     function start() {
@@ -156,7 +169,7 @@ function WebSocketMQTT() {
         xf.sub('db:ftp',         (value) => { ftp = value; });
 
         // Publish live data
-        xf.sub('db:power',       (v) => pub('power',     v));
+        xf.sub('db:power',       onPower);
         xf.sub('db:power1s',     (v) => pub('power1s',   v));
         xf.sub('db:power3s',     (v) => pub('power3s',   v));
         xf.sub('db:powerTarget', onPowerTarget);
