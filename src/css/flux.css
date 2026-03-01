@@ -137,6 +137,33 @@ input[type="number"] {
     background-color: transparent;
     border: none;
     color: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.flat-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+}
+
+.flat-btn:active {
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(0);
+}
+
+body.white-theme .flat-btn:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+body.white-theme .flat-btn:active {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.flat-btn:disabled,
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed !important;
+    pointer-events: none;
 }
 
 .request-btn {
@@ -2836,18 +2863,30 @@ dialog {
 .mqtt-status {
     font-size: 1.2em;
     text-transform: uppercase;
+    font-weight: bold;
+    transition: color 0.3s ease;
 }
 .mqtt-status.connected {
     color: var(--green);
 }
 .mqtt-status.connecting {
     color: var(--yellow);
+    animation: pulse 1.5s ease-in-out infinite;
 }
 .mqtt-status.disconnected {
     color: var(--gray);
 }
 .mqtt-status.error {
     color: var(--red);
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
 }
 /* END WebSocket MQTT */
 

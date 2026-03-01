@@ -94,6 +94,33 @@ class WebSocketMQTTConfig extends HTMLElement {
             this.$status.className   = `mqtt-status ${this._status}`;
             this.$status.textContent = this._status;
         }
+        
+        // Update button states based on connection status
+        if (this.$connectBtn && this.$disconnectBtn) {
+            if (this._status === 'connected') {
+                this.$connectBtn.disabled = true;
+                this.$connectBtn.style.opacity = '0.5';
+                this.$connectBtn.style.cursor = 'not-allowed';
+                this.$disconnectBtn.disabled = false;
+                this.$disconnectBtn.style.opacity = '1';
+                this.$disconnectBtn.style.cursor = 'pointer';
+            } else if (this._status === 'connecting') {
+                this.$connectBtn.disabled = true;
+                this.$connectBtn.style.opacity = '0.5';
+                this.$connectBtn.style.cursor = 'not-allowed';
+                this.$disconnectBtn.disabled = false;
+                this.$disconnectBtn.style.opacity = '1';
+                this.$disconnectBtn.style.cursor = 'pointer';
+            } else {
+                // disconnected or error
+                this.$connectBtn.disabled = false;
+                this.$connectBtn.style.opacity = '1';
+                this.$connectBtn.style.cursor = 'pointer';
+                this.$disconnectBtn.disabled = true;
+                this.$disconnectBtn.style.opacity = '0.5';
+                this.$disconnectBtn.style.cursor = 'not-allowed';
+            }
+        }
     }
 }
 
