@@ -58,7 +58,18 @@ function MQTTClient() {
 
     function disconnect() {
         if (!client) return;
-        client.end(true);
+        
+        // Force close immediately, don't wait for any pending operations
+        try {
+            client.end(true, {}, () => {
+                // Callback after disconnect
+                xf.dispatch('mqtt:disconnected');
+            });
+        } catch (err) {
+            console.error('MQTT disconnect error:', err);
+            xf.dispatch('mqtt:disconnected');
+        }
+        
         client = null;
     }
 
@@ -80,7 +91,7 @@ function MQTTClient() {
 function MQTTConfig() {
     const hostStorage = LocalStorageItem({
         key: 'mqtt:host',
-        fallback: 'localhost',
+        fallback: 'wss://localhost',
     });
     const portStorage = LocalStorageItem({
         key: 'mqtt:port',
