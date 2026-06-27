@@ -17,6 +17,7 @@
     "dependencies": {
         "@babel/core": "^7.13.13",
         "@babel/node": "^7.13.13",
+        "mqtt": "^5.15.0",
         "parcel": "^2.12.0"
     }
 }

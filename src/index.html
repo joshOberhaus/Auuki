@@ -1388,6 +1388,81 @@
                         </div>
                     </div> <!-- end moxy-monitor settings -->
 
+                    <!-- websocket-mqtt settings -->
+                    <div class="device-card">
+                        <div class="device-card--cont">
+                            <div class="device-card--header">
+                                <div></div>
+                                <div class="device-card--header--label">WebSocket MQTT</div>
+                                <div></div>
+                            </div>
+                            <websocket-mqtt-config>
+                                <div class="device-card--body">
+                                    <div class="list--row--outer">
+                                        <div class="list--row--inner option">
+                                            <label class="option--name"
+                                                   for="mqtt-host">Host</label>
+                                            <input id="mqtt-host"
+                                                   class="settings-tile--input"
+                                                   type="text"
+                                                   value="wss://localhost"
+                                                   placeholder="wss://localhost" />
+                                        </div>
+                                    </div>
+                                    <div class="list--row--outer">
+                                        <div class="list--row--inner option">
+                                            <label class="option--name"
+                                                   for="mqtt-port">Port</label>
+                                            <input id="mqtt-port"
+                                                   class="settings-tile--input"
+                                                   type="number"
+                                                   value="9001"
+                                                   placeholder="9001" />
+                                        </div>
+                                    </div>
+                                    <div class="list--row--outer">
+                                        <div class="list--row--inner option">
+                                            <label class="option--name"
+                                                   for="mqtt-path">Path</label>
+                                            <input id="mqtt-path"
+                                                   class="settings-tile--input"
+                                                   type="text"
+                                                   value="/mqtt"
+                                                   placeholder="/mqtt" />
+                                        </div>
+                                    </div>
+                                    <div class="list--row--outer">
+                                        <div class="list--row--inner option">
+                                            <label class="option--name"
+                                                   for="mqtt-topic-prefix">Topic Prefix</label>
+                                            <input id="mqtt-topic-prefix"
+                                                   class="settings-tile--input"
+                                                   type="text"
+                                                   value="auuki"
+                                                   placeholder="auuki" />
+                                        </div>
+                                    </div>
+                                    <div class="list--row--outer">
+                                        <div class="list--row--inner mqtt-status-row">
+                                            <span class="option--name">Status</span>
+                                            <span class="mqtt-status disconnected">disconnected</span>
+                                        </div>
+                                    </div>
+                                    <div class="list--row--outer">
+                                        <div class="list--row--inner mqtt-btn-row">
+                                            <button id="mqtt-save-btn"
+                                                    class="flat-btn">Save</button>
+                                            <button id="mqtt-connect-btn"
+                                                    class="flat-btn">Connect</button>
+                                            <button id="mqtt-disconnect-btn"
+                                                    class="flat-btn">Disconnect</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </websocket-mqtt-config>
+                        </div>
+                    </div> <!-- end websocket-mqtt settings -->
+
                     <!-- Options -->
                     <div class="list--sub-section">
                         <div class="list--row--outer">
@@ -1681,12 +1756,12 @@
                 <path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z"/>
             </symbol>
             <symbol id="icon--toggle--on" viewBox="0 0 33 20" fill="none">
-                <rect x="1.5" y="1.5" width="30" height="17" rx="8.5" stroke="#FFFFFF" stroke-width="3"/>
-                <circle cx="23" cy="10" r="5" fill="#FFFFFF"/>
+                <rect x="1.5" y="1.5" width="30" height="17" rx="8.5" stroke-width="3"/>
+                <circle cx="23" cy="10" r="5"/>
             </symbol>
             <symbol id="icon--toggle--off" viewBox="0 0 33 20" fill="none">
-                <rect x="1.5" y="1.5" width="30" height="17" rx="8.5" stroke="#AAAAAA" stroke-width="3"/>
-                <circle cx="10" cy="10" r="5" fill="#AAAAAA"/>
+                <rect x="1.5" y="1.5" width="30" height="17" rx="8.5" stroke-width="3"/>
+                <circle cx="10" cy="10" r="5"/>
             </symbol>
             <symbol id="icon--sound--mute" viewBox="0 0 24 24" fill="#FFFFFF">
                 <path d="M0 0h24v24H0V0z" fill="none"/>
